@@ -511,7 +511,7 @@ class _HeroSection extends StatelessWidget {
                               ),
                               child: ClipOval(
                                 child: Image.asset(
-                                  'assets/images/logocircular_clean.png',
+                                  'assets/images/logo circular blanco.jpeg',
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) =>
                                       const Icon(
@@ -1015,7 +1015,7 @@ class _TestimonialsSection extends StatelessWidget {
           child: Column(
             children: [
               const _SectionTitle(
-                title: 'Lo que dicen nuestros clientes',
+                title: 'Valoraciones de nuestros clientes',
                 subtitle: 'Reseñas y experiencias reales en Google',
               ),
               const SizedBox(height: 36),
