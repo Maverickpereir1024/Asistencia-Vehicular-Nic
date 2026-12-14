@@ -162,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: Colors.white,
       drawer: SideMenu(
         currentIndex: _menuIndex,
         onMenuTap: () => _scrollToKey(_heroKey, 0),
@@ -532,7 +532,7 @@ class _CarouselSection extends StatelessWidget {
     return ClipPath(
       clipper: _WaveTopClipper(),
       child: Container(
-        color: const Color(0xFF1A1A1A),
+        color: Colors.white,
         padding: const EdgeInsets.only(top: 80, bottom: 48),
         child: Column(
           children: [
@@ -557,12 +557,12 @@ class _CarouselSection extends StatelessWidget {
               onPressed: onRefresh,
               icon: const Icon(
                 Icons.refresh_rounded,
-                color: Colors.white54,
+                color: Colors.black54,
                 size: 16,
               ),
               label: Text(
                 'Actualizar',
-                style: GoogleFonts.poppins(color: Colors.white54, fontSize: 12),
+                style: GoogleFonts.poppins(color: Colors.black54, fontSize: 12),
               ),
             ),
           ],
@@ -590,7 +590,7 @@ class _FeaturesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF121212),
+      color: Colors.white,
       padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 24),
       child: Column(
         children: [
@@ -889,7 +889,7 @@ class _ContactSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: const Color(0xFF1A1A1A),
+      color: Colors.white,
       padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 24),
       child: Column(
         children: [
@@ -937,9 +937,16 @@ class _ContactSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E1E1E),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withAlpha(12),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -953,7 +960,7 @@ class _ContactSection extends StatelessWidget {
                 Text(
                   AppConfig.address,
                   style: GoogleFonts.poppins(
-                    color: Colors.white70,
+                    color: const Color(0xFF334155),
                     fontSize: 14,
                   ),
                 ),
@@ -1002,15 +1009,23 @@ class _ContactCardState extends State<_ContactCard> {
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: _hovered
-                ? widget.color.withAlpha(30)
-                : const Color(0xFF1E1E1E),
+                ? widget.color.withAlpha(20)
+                : Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: _hovered ? widget.color.withAlpha(160) : Colors.white12,
+              color: _hovered
+                  ? widget.color.withAlpha(160)
+                  : const Color(0xFFE2E8F0),
             ),
             boxShadow: _hovered
                 ? [BoxShadow(color: widget.color.withAlpha(50), blurRadius: 20)]
-                : [],
+                : [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(12),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1020,7 +1035,7 @@ class _ContactCardState extends State<_ContactCard> {
               Text(
                 widget.title,
                 style: GoogleFonts.poppins(
-                  color: Colors.white,
+                  color: const Color(0xFF0F172A),
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
                 ),
@@ -1028,7 +1043,10 @@ class _ContactCardState extends State<_ContactCard> {
               const SizedBox(height: 4),
               Text(
                 widget.subtitle,
-                style: GoogleFonts.poppins(color: Colors.white54, fontSize: 11),
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF64748B),
+                  fontSize: 11,
+                ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
               ),
@@ -1120,7 +1138,7 @@ class _SectionTitle extends StatelessWidget {
         Text(
           title,
           style: GoogleFonts.poppins(
-            color: Colors.white,
+            color: const Color(0xFF0F172A),
             fontSize: 28,
             fontWeight: FontWeight.bold,
           ),
@@ -1129,7 +1147,10 @@ class _SectionTitle extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           subtitle,
-          style: GoogleFonts.poppins(color: Colors.white54, fontSize: 14),
+          style: GoogleFonts.poppins(
+            color: const Color(0xFF64748B),
+            fontSize: 14,
+          ),
           textAlign: TextAlign.center,
         ),
       ],

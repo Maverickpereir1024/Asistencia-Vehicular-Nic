@@ -34,10 +34,10 @@ class AsistenciaVehicularApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(AppConfig.primaryColorHex),
-          brightness: Brightness.dark,
+          brightness: Brightness.light,
         ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF121212),
+        scaffoldBackgroundColor: Colors.white,
       ),
       home: const HomeScreen(),
     );
