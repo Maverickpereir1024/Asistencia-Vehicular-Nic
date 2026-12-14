@@ -35,7 +35,7 @@ class SupabaseService {
       }).toList();
 
       if (imageFiles.isNotEmpty) {
-        return imageFiles.map((file) {
+        final list = imageFiles.map((file) {
           final url = getPublicUrl(file.name);
           return JobImage(
             id: file.id ?? file.name,
@@ -47,6 +47,7 @@ class SupabaseService {
                 : DateTime.now(),
           );
         }).toList();
+        return _interleaveByCategory(list);
       }
     } catch (_) {
       // Ignoramos y pasamos al siguiente método
@@ -64,13 +65,42 @@ class SupabaseService {
           .map((item) => JobImage.fromJson(item as Map<String, dynamic>))
           .toList();
 
-      if (list.isNotEmpty) return list;
+      if (list.isNotEmpty) return _interleaveByCategory(list);
     } catch (_) {
       // Si la tabla no existe en la base de datos, ignoramos el error
     }
 
     // 3. Respaldo con los nombres exactos existentes en tu Storage
-    return _fallbackImages();
+    return _interleaveByCategory(_fallbackImages());
+  }
+
+  /// Intercala las imágenes por categoría (título) en ronda para que no
+  /// salgan todas las de un mismo servicio seguidas.
+  static List<JobImage> _interleaveByCategory(List<JobImage> images) {
+    if (images.length <= 1) return images;
+
+    final Map<String, List<JobImage>> groups = {};
+    for (final img in images) {
+      groups.putIfAbsent(img.title, () => []).add(img);
+    }
+
+    final List<List<JobImage>> queues = groups.values.toList();
+    final List<JobImage> result = [];
+    int index = 0;
+
+    while (result.length < images.length) {
+      bool addedInRound = false;
+      for (final queue in queues) {
+        if (index < queue.length) {
+          result.add(queue[index]);
+          addedInRound = true;
+        }
+      }
+      if (!addedInRound) break;
+      index++;
+    }
+
+    return result;
   }
 
   static String _generateTitle(String fileName) {
