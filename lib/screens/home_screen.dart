@@ -293,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           children: [
             // ── SECCIÓN HERO ─────────────────────────────
-            _HeroSection(key: _heroKey),
+            _HeroSection(key: _heroKey, onCall: _callPhone),
 
             // ── CARRUSEL DE TRABAJOS ─────────────────────
             _CarouselSection(
@@ -398,7 +398,9 @@ class _HomeScreenState extends State<HomeScreen> {
 // ============================================================
 
 class _HeroSection extends StatelessWidget {
-  const _HeroSection({super.key});
+  final VoidCallback onCall;
+
+  const _HeroSection({super.key, required this.onCall});
 
   @override
   Widget build(BuildContext context) {
@@ -564,6 +566,36 @@ class _HeroSection extends StatelessWidget {
                             ),
                           ],
                         ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
+                        const SizedBox(height: 24),
+                        ElevatedButton.icon(
+                              onPressed: onCall,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF16A34A),
+                                foregroundColor: Colors.white,
+                                elevation: 4,
+                                shadowColor: const Color(
+                                  0xFF16A34A,
+                                ).withAlpha(90),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: width < 500 ? 22 : 28,
+                                  vertical: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(50),
+                                ),
+                              ),
+                              icon: const Icon(Icons.phone_rounded, size: 20),
+                              label: Text(
+                                'Llamar · ${AppConfig.phoneNumber}',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: width < 500 ? 14 : 15,
+                                ),
+                              ),
+                            )
+                            .animate()
+                            .fadeIn(delay: 750.ms, duration: 500.ms)
+                            .slideY(begin: 0.2),
                       ],
                     ),
                   ),
