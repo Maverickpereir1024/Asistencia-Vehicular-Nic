@@ -1145,19 +1145,9 @@ class _ReviewCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: const Color(
-                        AppConfig.primaryColorHex,
-                      ).withAlpha(24),
-                      child: Text(
-                        initial,
-                        style: GoogleFonts.poppins(
-                          color: const Color(AppConfig.primaryColorHex),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
+                    _ReviewAvatar(
+                      avatarUrl: review.avatarUrl,
+                      initial: initial,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -1213,6 +1203,45 @@ class _ReviewCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewAvatar extends StatelessWidget {
+  final String? avatarUrl;
+  final String initial;
+
+  const _ReviewAvatar({required this.avatarUrl, required this.initial});
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = CircleAvatar(
+      radius: 18,
+      backgroundColor: const Color(AppConfig.primaryColorHex).withAlpha(24),
+      child: Text(
+        initial,
+        style: GoogleFonts.poppins(
+          color: const Color(AppConfig.primaryColorHex),
+          fontWeight: FontWeight.bold,
+          fontSize: 14,
+        ),
+      ),
+    );
+
+    if (avatarUrl == null || avatarUrl!.isEmpty) {
+      return fallback;
+    }
+
+    return ClipOval(
+      child: SizedBox(
+        width: 36,
+        height: 36,
+        child: Image.network(
+          avatarUrl!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => fallback,
         ),
       ),
     );

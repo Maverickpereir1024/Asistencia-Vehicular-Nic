@@ -3,12 +3,14 @@ class GoogleReview {
   final double rating;
   final String text;
   final String relativeTime;
+  final String? avatarUrl;
 
   const GoogleReview({
     required this.authorName,
     required this.rating,
     required this.text,
     required this.relativeTime,
+    this.avatarUrl,
   });
 
   factory GoogleReview.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,17 @@ class GoogleReview {
         (json['relative_time'] as String?) ??
         'Reciente';
 
+    final String? rawAvatar =
+        (json['avatar_url'] as String?) ??
+        (json['profile_photo_url'] as String?) ??
+        (authorAttr is Map<String, dynamic>
+            ? authorAttr['photoUri'] as String?
+            : null);
+    final String? cleanAvatar =
+        (rawAvatar != null && rawAvatar.trim().isNotEmpty)
+            ? rawAvatar.trim()
+            : null;
+
     final num rawRating = (json['rating'] as num?) ?? 5;
 
     return GoogleReview(
@@ -45,6 +58,7 @@ class GoogleReview {
       rating: rawRating.toDouble().clamp(1.0, 5.0),
       text: comment,
       relativeTime: timeDesc,
+      avatarUrl: cleanAvatar,
     );
   }
 }
