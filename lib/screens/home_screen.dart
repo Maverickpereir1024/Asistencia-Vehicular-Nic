@@ -586,7 +586,7 @@ class _HeroSection extends StatelessWidget {
                               ),
                               icon: const Icon(Icons.phone_rounded, size: 20),
                               label: Text(
-                                'Llamar · ${AppConfig.phoneNumber}',
+                                'Llamar a ${AppConfig.phoneNumber}',
                                 style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.w600,
                                   fontSize: width < 500 ? 14 : 15,
