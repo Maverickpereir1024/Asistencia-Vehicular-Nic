@@ -1,6 +1,8 @@
 // ============================================================
 // lib/screens/home_screen.dart
 // ============================================================
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -173,13 +175,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // ── AppBar ───────────────────────────────────────────
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: Colors.white.withAlpha(215),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(190),
+                border: const Border(
+                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                ),
+              ),
+            ),
+          ),
+        ),
         leading: IconButton(
           icon: const Icon(
             Icons.menu_rounded,
-            color: Color.fromARGB(255, 246, 249, 245),
+            color: Color(0xFF0F172A),
           ),
           onPressed: () => _scaffoldKey.currentState?.openDrawer(),
           tooltip: 'Menú',
@@ -191,13 +207,11 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 32,
               height: 32,
               decoration: const BoxDecoration(
-                shape: BoxShape
-                    .circle, // Fuerza al contenedor a ser un círculo perfecto
-                // Se eliminó el border y el borderRadius
+                shape: BoxShape.circle,
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
-                'assets/images/logocircular_clean.png', // Cambia tu archivo a PNG transparente
+                'assets/images/logocircular_clean.png',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => const Icon(
                   Icons.directions_car,
@@ -211,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Text(
                 AppConfig.companyName,
                 style: GoogleFonts.poppins(
-                  color: Colors.white,
+                  color: const Color(0xFF0F172A),
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
@@ -292,18 +306,58 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       // ── FAB WhatsApp ─────────────────────────────────────
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openWhatsApp,
-        backgroundColor: const Color.fromARGB(255, 2, 7, 2),
-        icon: const FaIcon(
-          FontAwesomeIcons.whatsapp,
-          color: Color.fromARGB(255, 12, 145, 12),
-        ),
-        label: Text(
-          'WhatsApp',
-          style: GoogleFonts.poppins(
-            color: const Color.fromARGB(255, 5, 209, 5),
-            fontWeight: FontWeight.w600,
+      floatingActionButton: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withAlpha(220),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: const Color(0xFF25D366).withAlpha(120),
+                width: 1.3,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF25D366).withAlpha(45),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(28),
+                onTap: _openWhatsApp,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.whatsapp,
+                        color: Color(0xFF16A34A),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'WhatsApp',
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFF15803D),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -315,38 +369,6 @@ class _HomeScreenState extends State<HomeScreen> {
 // SECCIÓN: HERO
 // ============================================================
 
-/// Clipper que genera una ola suave en la parte inferior de la sección Hero
-class _HeroWaveClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    // Esquina superior izquierda → derecha
-    path.lineTo(0, 0);
-    path.lineTo(size.width, 0);
-    // Baja al punto antes de la ola
-    path.lineTo(size.width, size.height - 60);
-    // Primera curva: de derecha al centro, formando un pico hacia arriba
-    path.quadraticBezierTo(
-      size.width * 0.75, // control X
-      size.height - 5, // control Y (pico hacia arriba)
-      size.width * 0.5, // fin X
-      size.height - 45, // fin Y
-    );
-    // Segunda curva: del centro hacia la izquierda, formando el valle
-    path.quadraticBezierTo(
-      size.width * 0.25, // control X
-      size.height - 90, // control Y (valle hacia abajo)
-      0, // fin X
-      size.height - 55, // fin Y
-    );
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
 class _HeroSection extends StatelessWidget {
   const _HeroSection({super.key});
 
@@ -355,109 +377,172 @@ class _HeroSection extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final titleFontSize = width < 450 ? 28.0 : (width < 700 ? 34.0 : 42.0);
 
-    return ClipPath(
-      clipper: _HeroWaveClipper(),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.only(
-          left: width < 500 ? 16 : 32,
-          right: width < 500 ? 16 : 32,
-          top: width < 500 ? 40 : 64,
-          // Espacio extra en la parte inferior para que la ola no corte el contenido
-          bottom: (width < 500 ? 40 : 64) + 75,
-        ),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            //colores del fondo degradado de la sección hero
-            colors: [
-              Color.fromARGB(255, 10, 75, 130),
-              Color.fromARGB(255, 232, 108, 0),
-            ],
-          ),
-        ),
-        child: Column(
-          children: [
-            Container(
-                  width: width < 500 ? 110 : 130,
-                  height: width < 500 ? 110 : 130,
-                  padding: const EdgeInsets.all(3),
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: EdgeInsets.symmetric(
+        horizontal: width < 500 ? 16 : 32,
+        vertical: width < 500 ? 24 : 44,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Destellos suaves de fondo para resaltar el efecto glassmorfismo
+              Positioned(
+                top: -20,
+                left: 10,
+                child: Container(
+                  width: 190,
+                  height: 190,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(AppConfig.primaryColorHex).withAlpha(30),
-                    border: Border.all(
-                      color: const Color(AppConfig.primaryColorHex)
-                          .withAlpha(140),
-                      width: 2.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(AppConfig.primaryColorHex)
-                            .withAlpha(60),
-                        blurRadius: 20,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/logocircular_clean.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
-                        Icons.local_shipping_rounded,
-                        color: Color(AppConfig.primaryColorHex),
-                        size: 60,
-                      ),
+                    gradient: RadialGradient(
+                      colors: [
+                        const Color(AppConfig.cyanColorHex).withAlpha(55),
+                        const Color(AppConfig.cyanColorHex).withAlpha(0),
+                      ],
                     ),
                   ),
-                )
-                .animate()
-                .fadeIn(duration: 600.ms)
-                .scale(begin: const Offset(0.7, 0.7)),
-
-            const SizedBox(height: 28),
-
-            Text(
-                  AppConfig.companyName,
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: titleFontSize,
-                    fontWeight: FontWeight.bold,
-                    height: 1.1,
+                ),
+              ),
+              Positioned(
+                bottom: -25,
+                right: 10,
+                child: Container(
+                  width: 210,
+                  height: 210,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        const Color(AppConfig.accentColorHex).withAlpha(40),
+                        const Color(AppConfig.accentColorHex).withAlpha(0),
+                      ],
+                    ),
                   ),
-                  textAlign: TextAlign.center,
-                )
-                .animate()
-                .fadeIn(delay: 200.ms, duration: 600.ms)
-                .slideY(begin: 0.3),
-
-            const SizedBox(height: 12),
-
-            Text(
-              AppConfig.slogan,
-              style: GoogleFonts.poppins(color: Colors.white60, fontSize: 16),
-              textAlign: TextAlign.center,
-            ).animate().fadeIn(delay: 400.ms, duration: 600.ms),
-
-            const SizedBox(height: 32),
-
-            const Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 10,
-              children: [
-                _HeroChip(
-                  icon: Icons.access_time_rounded,
-                  label: AppConfig.schedule,
                 ),
-                _HeroChip(
-                  icon: Icons.verified_rounded,
-                  label: 'Asistencia inmediata',
+              ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width < 500 ? 20 : 40,
+                      vertical: width < 500 ? 32 : 46,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withAlpha(215),
+                          const Color(0xFFF8FAFC).withAlpha(185),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: const Color(0xFFE2E8F0),
+                        width: 1.4,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(AppConfig.primaryColorHex)
+                              .withAlpha(18),
+                          blurRadius: 32,
+                          offset: const Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                              width: width < 500 ? 110 : 130,
+                              height: width < 500 ? 110 : 130,
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white,
+                                border: Border.all(
+                                  color: const Color(AppConfig.primaryColorHex)
+                                      .withAlpha(90),
+                                  width: 2.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(AppConfig.primaryColorHex)
+                                        .withAlpha(35),
+                                    blurRadius: 20,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  'assets/images/logocircular_clean.png',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(
+                                        Icons.local_shipping_rounded,
+                                        color: Color(AppConfig.primaryColorHex),
+                                        size: 60,
+                                      ),
+                                ),
+                              ),
+                            )
+                            .animate()
+                            .fadeIn(duration: 600.ms)
+                            .scale(begin: const Offset(0.7, 0.7)),
+                        const SizedBox(height: 24),
+                        Text(
+                              AppConfig.companyName,
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFF0F172A),
+                                fontSize: titleFontSize,
+                                fontWeight: FontWeight.bold,
+                                height: 1.1,
+                              ),
+                              textAlign: TextAlign.center,
+                            )
+                            .animate()
+                            .fadeIn(delay: 200.ms, duration: 600.ms)
+                            .slideY(begin: 0.3),
+                        const SizedBox(height: 12),
+                        Text(
+                          AppConfig.slogan,
+                          style: GoogleFonts.poppins(
+                            color: const Color(0xFF475569),
+                            fontSize: 16,
+                          ),
+                          textAlign: TextAlign.center,
+                        ).animate().fadeIn(delay: 400.ms, duration: 600.ms),
+                        const SizedBox(height: 28),
+                        const Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: [
+                            _HeroChip(
+                              icon: Icons.access_time_rounded,
+                              label: AppConfig.schedule,
+                            ),
+                            _HeroChip(
+                              icon: Icons.verified_rounded,
+                              label: 'Asistencia inmediata',
+                            ),
+                          ],
+                        ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -471,23 +556,46 @@ class _HeroChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(10),
-        borderRadius: BorderRadius.circular(50),
-        border: Border.all(color: Colors.white24),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: const Color(AppConfig.primaryColorHex), size: 16),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: GoogleFonts.poppins(color: Colors.white70, fontSize: 12),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(50),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white.withAlpha(210),
+            borderRadius: BorderRadius.circular(50),
+            border: Border.all(
+              color: const Color(AppConfig.primaryColorHex).withAlpha(45),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(10),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-        ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                color: const Color(AppConfig.primaryColorHex),
+                size: 16,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  color: const Color(0xFF1E293B),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -496,25 +604,6 @@ class _HeroChip extends StatelessWidget {
 // ============================================================
 // SECCIÓN: CARRUSEL
 // ============================================================
-
-/// Clipper que genera una ola suave arriba (entra desde el Hero)
-class _WaveTopClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    // Empieza desde arriba-izquierda con la ola
-    path.moveTo(0, 60);
-    path.quadraticBezierTo(size.width * 0.25, 5, size.width * 0.5, 45);
-    path.quadraticBezierTo(size.width * 0.75, 88, size.width, 30);
-    path.lineTo(size.width, size.height);
-    path.lineTo(0, size.height);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
 
 class _CarouselSection extends StatelessWidget {
   final bool isLoading;
@@ -529,11 +618,9 @@ class _CarouselSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipPath(
-      clipper: _WaveTopClipper(),
-      child: Container(
-        color: Colors.white,
-        padding: const EdgeInsets.only(top: 80, bottom: 48),
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.only(top: 24, bottom: 48),
         child: Column(
           children: [
             const _SectionTitle(
@@ -567,7 +654,6 @@ class _CarouselSection extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -735,129 +821,134 @@ class _FeatureCardState extends State<_FeatureCard> {
               onHover: (hovering) => setState(() => _hovered = hovering),
               onHighlightChanged: (highlighted) =>
                   setState(() => _hovered = highlighted),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 22,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: _hovered
-                        ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-                        : [const Color(0xFF1B2232), const Color(0xFF121722)],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: _hovered
-                        ? const Color(AppConfig.cyanColorHex)
-                        : Colors.white.withAlpha(22),
-                    width: _hovered ? 1.8 : 1.2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(_hovered ? 150 : 100),
-                      blurRadius: _hovered ? 24 : 16,
-                      offset: Offset(0, _hovered ? 12 : 7),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 22,
                     ),
-                    BoxShadow(
-                      color: const Color(AppConfig.cyanColorHex)
-                          .withAlpha(_hovered ? 85 : 20),
-                      blurRadius: _hovered ? 20 : 10,
-                      spreadRadius: _hovered ? 1 : 0,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Badge circular con brillo
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(AppConfig.primaryColorHex)
-                            .withAlpha(40),
-                        border: Border.all(
-                          color: _hovered
-                              ? const Color(AppConfig.cyanColorHex)
-                              : const Color(AppConfig.cyanColorHex)
-                                    .withAlpha(120),
-                          width: 1.5,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: _hovered
+                            ? [
+                                Colors.white.withAlpha(240),
+                                const Color(0xFFF0F9FF).withAlpha(220),
+                              ]
+                            : [
+                                Colors.white.withAlpha(205),
+                                const Color(0xFFF8FAFC).withAlpha(185),
+                              ],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: _hovered
+                            ? const Color(AppConfig.cyanColorHex)
+                            : const Color(0xFFE2E8F0),
+                        width: _hovered ? 1.8 : 1.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(_hovered ? 22 : 12),
+                          blurRadius: _hovered ? 24 : 16,
+                          offset: Offset(0, _hovered ? 10 : 6),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _hovered
-                                ? const Color(AppConfig.cyanColorHex)
-                                      .withAlpha(70)
-                                : const Color(AppConfig.primaryColorHex)
-                                      .withAlpha(30),
-                            blurRadius: 12,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Icon(
-                          widget.feature.icon,
-                          color: _hovered
-                              ? const Color(AppConfig.cyanColorHex)
-                              : const Color(0xFF38BDF8),
-                          size: 28,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      widget.feature.title,
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.feature.description,
-                      style: GoogleFonts.poppins(
-                        color: const Color(0xFF94A3B8),
-                        fontSize: 12,
-                        height: 1.45,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 12),
-                    // Indicador de acción interactivo
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Pedir asistencia',
-                          style: GoogleFonts.poppins(
-                            color: _hovered
-                                ? const Color(AppConfig.accentColorHex)
-                                : const Color(0xFF64748B),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 13,
-                          color: _hovered
-                              ? const Color(AppConfig.accentColorHex)
-                              : const Color(0xFF64748B),
+                        BoxShadow(
+                          color: const Color(AppConfig.cyanColorHex)
+                              .withAlpha(_hovered ? 45 : 12),
+                          blurRadius: _hovered ? 20 : 10,
+                          spreadRadius: _hovered ? 1 : 0,
+                          offset: const Offset(0, 3),
                         ),
                       ],
                     ),
-                  ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Badge circular con brillo
+                        Container(
+                          width: 54,
+                          height: 54,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _hovered
+                                ? const Color(AppConfig.cyanColorHex)
+                                      .withAlpha(30)
+                                : const Color(AppConfig.primaryColorHex)
+                                      .withAlpha(20),
+                            border: Border.all(
+                              color: _hovered
+                                  ? const Color(AppConfig.cyanColorHex)
+                                  : const Color(AppConfig.primaryColorHex)
+                                        .withAlpha(65),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Center(
+                            child: Icon(
+                              widget.feature.icon,
+                              color: _hovered
+                                  ? const Color(AppConfig.cyanColorHex)
+                                  : const Color(AppConfig.primaryColorHex),
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          widget.feature.title,
+                          style: GoogleFonts.poppins(
+                            color: const Color(0xFF0F172A),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          widget.feature.description,
+                          style: GoogleFonts.poppins(
+                            color: const Color(0xFF475569),
+                            fontSize: 12,
+                            height: 1.45,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 12),
+                        // Indicador de acción interactivo
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Pedir asistencia',
+                              style: GoogleFonts.poppins(
+                                color: _hovered
+                                    ? const Color(AppConfig.accentColorHex)
+                                    : const Color(0xFF64748B),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 13,
+                              color: _hovered
+                                  ? const Color(AppConfig.accentColorHex)
+                                  : const Color(0xFF64748B),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1066,7 +1157,10 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: const Color(0xFF0D0D0D),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF8FAFC),
+        border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
       child: Column(
         children: [
@@ -1081,7 +1175,7 @@ class _Footer extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset(
-                  'assets/images/logocircular_clean.png', // Cambia tu archivo a PNG transparente
+                  'assets/images/logocircular_clean.png',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => const Icon(
                     Icons.directions_car,
@@ -1094,7 +1188,7 @@ class _Footer extends StatelessWidget {
               Text(
                 AppConfig.companyName,
                 style: GoogleFonts.poppins(
-                  color: Colors.white,
+                  color: const Color(0xFF0F172A),
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -1104,7 +1198,10 @@ class _Footer extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '© 2026 ${AppConfig.companyName} · Todos los derechos reservados',
-            style: GoogleFonts.poppins(color: Colors.white38, fontSize: 12),
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF64748B),
+              fontSize: 12,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
