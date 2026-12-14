@@ -116,7 +116,7 @@ class SideMenu extends StatelessWidget {
                       ),
                       _MenuItem(
                         icon: Icons.star_rounded,
-                        label: 'Características',
+                        label: 'Servicios',
                         index: 1,
                         currentIndex: currentIndex,
                         onTap: onFeaturesTap,
