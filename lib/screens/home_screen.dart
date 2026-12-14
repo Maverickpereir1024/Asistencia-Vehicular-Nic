@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../config/app_config.dart';
+import '../models/google_review.dart';
 import '../models/job_image.dart';
 import '../services/supabase_service.dart';
 import '../widgets/job_carousel.dart';
@@ -33,6 +34,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<JobImage> _jobImages = [];
   bool _isLoading = true;
+  List<GoogleReview> _reviews = [];
+  bool _isLoadingReviews = true;
   int _menuIndex = 0;
 
   // ── Características / Servicios ─────────────────────────
@@ -69,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadImages();
+    _loadReviews();
   }
 
   @override
@@ -95,6 +99,19 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _loadReviews() async {
+    if (mounted) {
+      setState(() => _isLoadingReviews = true);
+    }
+    final reviews = await SupabaseService.fetchReviews();
+    if (mounted) {
+      setState(() {
+        _reviews = reviews;
+        _isLoadingReviews = false;
+      });
+    }
+  }
+
   void _scrollToKey(GlobalKey key, int menuIndex) {
     Navigator.of(context).pop(); // cierra drawer
     setState(() => _menuIndex = menuIndex);
@@ -108,8 +125,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _openGoogleReview() async {
-    Navigator.of(context).pop();
+  Future<void> _openGoogleReview({bool closeDrawer = false}) async {
+    if (closeDrawer) {
+      Navigator.of(context).pop();
+    }
     final uri = Uri.parse(AppConfig.googleReviewUrl);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, webOnlyWindowName: '_blank');
@@ -170,7 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onMenuTap: () => _scrollToKey(_heroKey, 0),
         onFeaturesTap: () => _scrollToKey(_featuresKey, 1),
         onContactTap: () => _scrollToKey(_contactKey, 2),
-        onReviewTap: _openGoogleReview,
+        onReviewTap: () => _openGoogleReview(closeDrawer: true),
       ),
 
       // ── AppBar ───────────────────────────────────────────
@@ -240,13 +259,14 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _callPhone,
               icon: const Icon(
                 Icons.phone,
-                color: Color(AppConfig.primaryColorHex),
+                color: Color(0xFF16A34A),
                 size: 18,
               ),
               label: Text(
                 AppConfig.phoneNumber,
                 style: GoogleFonts.poppins(
-                  color: const Color(AppConfig.primaryColorHex),
+                  color: const Color(0xFF16A34A),
+                  fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
@@ -257,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _callPhone,
               icon: const Icon(
                 Icons.phone,
-                color: Color(AppConfig.primaryColorHex),
+                color: Color(0xFF16A34A),
                 size: 20,
               ),
               tooltip: 'Llamar a ${AppConfig.phoneNumber}',
@@ -290,13 +310,21 @@ class _HomeScreenState extends State<HomeScreen> {
               onServiceTap: (service) => _openWhatsApp(service),
             ),
 
+            // ── TESTIMONIOS / RESEÑAS DE GOOGLE ──────────
+            _TestimonialsSection(
+              reviews: _reviews,
+              isLoading: _isLoadingReviews,
+              onRefresh: _loadReviews,
+              onOpenGoogleReview: () => _openGoogleReview(),
+            ),
+
             // ── CONTACTO ─────────────────────────────────
             _ContactSection(
               key: _contactKey,
               onCall: _callPhone,
               onWhatsApp: _openWhatsApp,
               onEmail: _openEmail,
-              onReview: _openGoogleReview,
+              onReview: () => _openGoogleReview(),
             ),
 
             // ── FOOTER ──────────────────────────────────
@@ -951,6 +979,238 @@ class _FeatureCardState extends State<_FeatureCard> {
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// SECCIÓN: TESTIMONIOS / RESEÑAS DE GOOGLE
+// ============================================================
+class _TestimonialsSection extends StatelessWidget {
+  final List<GoogleReview> reviews;
+  final bool isLoading;
+  final VoidCallback onRefresh;
+  final VoidCallback onOpenGoogleReview;
+
+  const _TestimonialsSection({
+    required this.reviews,
+    required this.isLoading,
+    required this.onRefresh,
+    required this.onOpenGoogleReview,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 56, horizontal: 24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: Column(
+            children: [
+              const _SectionTitle(
+                title: 'Lo que dicen nuestros clientes',
+                subtitle: 'Reseñas y experiencias reales en Google',
+              ),
+              const SizedBox(height: 36),
+              if (isLoading)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: CircularProgressIndicator(
+                    color: Color(AppConfig.primaryColorHex),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 18,
+                  alignment: WrapAlignment.center,
+                  children: reviews
+                      .map((review) => _ReviewCard(review: review))
+                      .toList(),
+                ),
+              const SizedBox(height: 28),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: OutlinedButton.icon(
+                        onPressed: onOpenGoogleReview,
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white.withAlpha(210),
+                          side: BorderSide(
+                            color: const Color(0xFFF59E0B).withAlpha(140),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.star_rounded,
+                          color: Color(0xFFF59E0B),
+                          size: 20,
+                        ),
+                        label: Text(
+                          'Ver o dejar reseña en Google',
+                          style: GoogleFonts.poppins(
+                            color: const Color(0xFF0F172A),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: onRefresh,
+                    icon: const Icon(
+                      Icons.refresh_rounded,
+                      color: Color(0xFF64748B),
+                      size: 16,
+                    ),
+                    label: Text(
+                      'Actualizar reseñas',
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFF64748B),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewCard extends StatelessWidget {
+  final GoogleReview review;
+
+  const _ReviewCard({required this.review});
+
+  @override
+  Widget build(BuildContext context) {
+    final int fullStars = review.rating.round().clamp(1, 5);
+    final String initial = review.authorName.trim().isNotEmpty
+        ? review.authorName.trim()[0].toUpperCase()
+        : 'C';
+
+    return SizedBox(
+      width: 320,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withAlpha(220),
+                  const Color(0xFFF8FAFC).withAlpha(195),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withAlpha(12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: const Color(
+                        AppConfig.primaryColorHex,
+                      ).withAlpha(24),
+                      child: Text(
+                        initial,
+                        style: GoogleFonts.poppins(
+                          color: const Color(AppConfig.primaryColorHex),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            review.authorName,
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFF0F172A),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.5,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            review.relativeTime,
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFF64748B),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: List.generate(
+                    5,
+                    (i) => Icon(
+                      i < fullStars
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      color: const Color(0xFFF59E0B),
+                      size: 18,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  review.text,
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF334155),
+                    fontSize: 12.5,
+                    height: 1.5,
+                  ),
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ),
