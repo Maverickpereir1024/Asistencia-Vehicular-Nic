@@ -1464,12 +1464,12 @@ class _Footer extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset(
-                  'assets/images/logocircular_clean.png',
+                  'assets/images/logo circular blanco.jpeg',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => const Icon(
                     Icons.directions_car,
                     color: Color(AppConfig.primaryColorHex),
-                    size: 20,
+                    size: 30,
                   ),
                 ),
               ),
