@@ -24,7 +24,7 @@ class AppConfig {
       'https://g.page/r/CZh6lq5mpPm1EBM/review';
 
   /// Horario de atención
-  static const String schedule = 'Lunes a Sabado, 6:00 AM - 10:00 PM';
+  static const String schedule = 'Lunes a Domingo: 24/7';
 
   /// Color primario (Azul profundo del logo)
   static const int primaryColorHex = 0xFF0B448C;
